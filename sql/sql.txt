@@ -1,0 +1,55 @@
+-- 1) Tạo database
+CREATE DATABASE ServletAssignmentDB;
+GO
+
+USE ServletAssignmentDB;
+GO
+
+-- 2) Tạo bảng User
+IF OBJECT_ID('[User]', 'U') IS NOT NULL
+    DROP TABLE [User];
+GO
+
+CREATE TABLE [User](
+  id INT IDENTITY(1,1) PRIMARY KEY,
+  email NVARCHAR(255) NULL,
+  username NVARCHAR(100) NOT NULL UNIQUE,
+  fullname NVARCHAR(255) NULL,
+  [password] NVARCHAR(255) NOT NULL,
+  avatar NVARCHAR(255) NULL,
+  roleid INT NOT NULL,
+  phone NVARCHAR(50) NULL,
+  createdDate DATE NULL
+);
+GO
+
+-- 3) Tạo bảng Category
+IF OBJECT_ID('Category', 'U') IS NOT NULL
+    DROP TABLE Category;
+GO
+
+CREATE TABLE Category(
+  cate_id INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+  cate_name NVARCHAR(255) NOT NULL,
+  icons NVARCHAR(255) NULL
+);
+GO
+
+-- 4) Insert user mẫu
+INSERT INTO [User](email, username, fullname, [password], avatar, roleid, phone, createdDate)
+VALUES
+(N'admin@hcmute.edu.vn', N'admin', N'Administrator', N'123', NULL, 1, N'0900000000', GETDATE()),
+(N'user@hcmute.edu.vn',  N'user',  N'Normal User',   N'123', NULL, 3, N'0911111111', GETDATE());
+GO
+
+-- 5) Insert category mẫu
+INSERT INTO Category(cate_name, icons)
+VALUES
+(N'Laptop', NULL),
+(N'Điện thoại', NULL);
+GO
+
+-- 6) Kiểm tra dữ liệu
+SELECT username, [password], roleid, fullname FROM [User];
+SELECT * FROM Category;
+GO
