@@ -1,55 +1,680 @@
--- 1) Tạo database
-CREATE DATABASE ServletAssignmentDB;
+USE master;
+GO
+
+IF DB_ID('ServletAssignmentDB') IS NULL
+BEGIN
+    CREATE DATABASE ServletAssignmentDB;
+END
 GO
 
 USE ServletAssignmentDB;
 GO
 
--- 2) Tạo bảng User
-IF OBJECT_ID('[User]', 'U') IS NOT NULL
-    DROP TABLE [User];
+
+/* =========================================================
+   XÓA BẢNG CŨ
+   ========================================================= */
+
+IF OBJECT_ID('Products', 'U') IS NOT NULL
+    DROP TABLE Products;
 GO
 
-CREATE TABLE [User](
-  id INT IDENTITY(1,1) PRIMARY KEY,
-  email NVARCHAR(255) NULL,
-  username NVARCHAR(100) NOT NULL UNIQUE,
-  fullname NVARCHAR(255) NULL,
-  [password] NVARCHAR(255) NOT NULL,
-  avatar NVARCHAR(255) NULL,
-  roleid INT NOT NULL,
-  phone NVARCHAR(50) NULL,
-  createdDate DATE NULL
-);
+IF OBJECT_ID('Videos', 'U') IS NOT NULL
+    DROP TABLE Videos;
 GO
 
--- 3) Tạo bảng Category
+IF OBJECT_ID('categories', 'U') IS NOT NULL
+    DROP TABLE categories;
+GO
+
 IF OBJECT_ID('Category', 'U') IS NOT NULL
     DROP TABLE Category;
 GO
 
-CREATE TABLE Category(
-  cate_id INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
-  cate_name NVARCHAR(255) NOT NULL,
-  icons NVARCHAR(255) NULL
+IF OBJECT_ID('[User]', 'U') IS NOT NULL
+    DROP TABLE [User];
+GO
+
+
+/* =========================================================
+   USER
+   ========================================================= */
+
+CREATE TABLE [User] (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+
+    email NVARCHAR(255) NOT NULL UNIQUE,
+    username NVARCHAR(100) NOT NULL UNIQUE,
+    fullname NVARCHAR(255) NULL,
+    [password] NVARCHAR(255) NOT NULL,
+
+    avatar NVARCHAR(500) NULL,
+
+    roleid INT NOT NULL DEFAULT 3,
+
+    phone NVARCHAR(50) NULL,
+
+    createdDate DATETIME2 NOT NULL DEFAULT GETDATE(),
+
+    active BIT NOT NULL DEFAULT 0,
+
+    otp VARCHAR(6) NULL,
+
+    otpExpiry DATETIME2 NULL
 );
 GO
 
--- 4) Insert user mẫu
-INSERT INTO [User](email, username, fullname, [password], avatar, roleid, phone, createdDate)
-VALUES
-(N'admin@hcmute.edu.vn', N'admin', N'Administrator', N'123', NULL, 1, N'0900000000', GETDATE()),
-(N'user@hcmute.edu.vn',  N'user',  N'Normal User',   N'123', NULL, 3, N'0911111111', GETDATE());
+
+/* =========================================================
+   CATEGORY
+   ========================================================= */
+
+CREATE TABLE categories (
+    CategoryId INT IDENTITY(1,1) PRIMARY KEY,
+
+    CategoryName NVARCHAR(50) NOT NULL,
+
+    Images NVARCHAR(500) NULL,
+
+    Status INT NOT NULL DEFAULT 1
+);
 GO
 
--- 5) Insert category mẫu
-INSERT INTO Category(cate_name, icons)
-VALUES
-(N'Laptop', NULL),
-(N'Điện thoại', NULL);
+
+/* =========================================================
+   VIDEO
+   ========================================================= */
+
+CREATE TABLE Videos (
+    VideoId VARCHAR(255) PRIMARY KEY,
+
+    Active INT NOT NULL DEFAULT 1,
+
+    Description NVARCHAR(500) NULL,
+
+    Poster NVARCHAR(500) NULL,
+
+    Title NVARCHAR(500) NULL,
+
+    Views INT NOT NULL DEFAULT 0,
+
+    CategoryId INT NULL,
+
+    CONSTRAINT FK_Videos_Category
+        FOREIGN KEY (CategoryId)
+        REFERENCES categories(CategoryId)
+);
 GO
 
--- 6) Kiểm tra dữ liệu
-SELECT username, [password], roleid, fullname FROM [User];
-SELECT * FROM Category;
+
+/* =========================================================
+   PRODUCTS
+   ========================================================= */
+
+CREATE TABLE Products (
+    ProductId INT IDENTITY(1,1) PRIMARY KEY,
+
+    ProductName NVARCHAR(255) NOT NULL,
+
+    Description NVARCHAR(MAX) NULL,
+
+    Price DECIMAL(18,2) NOT NULL DEFAULT 0,
+
+    Images NVARCHAR(500) NULL,
+
+    Status INT NOT NULL DEFAULT 1,
+
+    CreatedDate DATETIME2 NOT NULL DEFAULT GETDATE(),
+
+    CategoryId INT NOT NULL,
+
+    CONSTRAINT FK_Products_Category
+        FOREIGN KEY (CategoryId)
+        REFERENCES categories(CategoryId),
+
+    CONSTRAINT CK_Products_Price
+        CHECK (Price >= 0),
+
+    CONSTRAINT CK_Products_Status
+        CHECK (Status IN (0, 1))
+);
+GO
+
+
+/* =========================================================
+   INDEX
+   ========================================================= */
+
+CREATE INDEX IX_Products_CategoryId
+ON Products(CategoryId);
+GO
+
+CREATE INDEX IX_Products_CreatedDate
+ON Products(CreatedDate DESC);
+GO
+
+
+/* =========================================================
+   USERS MẪU
+
+   Admin:
+   username = admin
+   password = 123
+
+   User:
+   username = user
+   password = 123
+   ========================================================= */
+
+INSERT INTO [User]
+(
+    email,
+    username,
+    fullname,
+    [password],
+    avatar,
+    roleid,
+    phone,
+    createdDate,
+    active,
+    otp,
+    otpExpiry
+)
+VALUES
+(
+    N'admin@hcmute.edu.vn',
+    N'admin',
+    N'Administrator',
+    N'123',
+    NULL,
+    1,
+    N'0900000000',
+    DATEADD(DAY, -30, GETDATE()),
+    1,
+    NULL,
+    NULL
+),
+(
+    N'user@hcmute.edu.vn',
+    N'user',
+    N'Normal User',
+    N'123',
+    NULL,
+    3,
+    N'0911111111',
+    DATEADD(DAY, -20, GETDATE()),
+    1,
+    NULL,
+    NULL
+),
+(
+    N'customer1@gmail.com',
+    N'customer1',
+    N'Nguyễn Văn An',
+    N'123',
+    NULL,
+    3,
+    N'0922222222',
+    DATEADD(DAY, -10, GETDATE()),
+    1,
+    NULL,
+    NULL
+),
+(
+    N'customer2@gmail.com',
+    N'customer2',
+    N'Trần Thị Bình',
+    N'123',
+    NULL,
+    3,
+    N'0933333333',
+    DATEADD(DAY, -5, GETDATE()),
+    1,
+    NULL,
+    NULL
+);
+GO
+
+
+/* =========================================================
+   CATEGORY MẪU
+   ========================================================= */
+
+INSERT INTO categories
+(
+    CategoryName,
+    Images,
+    Status
+)
+VALUES
+(N'Laptop', NULL, 1),
+(N'Điện thoại', NULL, 1),
+(N'Phụ kiện', NULL, 1),
+(N'Tablet', NULL, 1),
+(N'Đồng hồ thông minh', NULL, 1),
+(N'Âm thanh', NULL, 1);
+GO
+
+
+/* =========================================================
+   PRODUCTS MẪU
+
+   Category:
+   1 = Laptop
+   2 = Điện thoại
+   3 = Phụ kiện
+   4 = Tablet
+   5 = Đồng hồ thông minh
+   6 = Âm thanh
+   ========================================================= */
+
+
+/* ================= LAPTOP ================= */
+
+INSERT INTO Products
+(ProductName, Description, Price, Images, Status, CreatedDate, CategoryId)
+VALUES
+
+(
+    N'Dell Inspiron 15',
+    N'Laptop Dell Inspiron 15, màn hình 15.6 inch, phù hợp học tập và văn phòng.',
+    15990000,
+    NULL,
+    1,
+    DATEADD(DAY, -23, GETDATE()),
+    1
+),
+
+(
+    N'ASUS Vivobook 15',
+    N'Laptop ASUS Vivobook thiết kế mỏng nhẹ, hiệu năng tốt cho sinh viên.',
+    17490000,
+    NULL,
+    1,
+    DATEADD(DAY, -18, GETDATE()),
+    1
+),
+
+(
+    N'Lenovo IdeaPad Slim 5',
+    N'Laptop Lenovo IdeaPad Slim 5 với thiết kế gọn nhẹ và thời lượng pin tốt.',
+    18990000,
+    NULL,
+    1,
+    DATEADD(DAY, -12, GETDATE()),
+    1
+),
+
+(
+    N'MacBook Air M3',
+    N'MacBook Air sử dụng chip Apple M3, thiết kế mỏng nhẹ và hiệu năng cao.',
+    26990000,
+    NULL,
+    1,
+    DATEADD(DAY, -4, GETDATE()),
+    1
+);
+GO
+
+
+/* ================= ĐIỆN THOẠI ================= */
+
+INSERT INTO Products
+(ProductName, Description, Price, Images, Status, CreatedDate, CategoryId)
+VALUES
+
+(
+    N'iPhone 15 128GB',
+    N'Apple iPhone 15 phiên bản 128GB.',
+    19990000,
+    NULL,
+    1,
+    DATEADD(DAY, -22, GETDATE()),
+    2
+),
+
+(
+    N'Samsung Galaxy S24',
+    N'Điện thoại Samsung Galaxy S24 với màn hình AMOLED.',
+    18990000,
+    NULL,
+    1,
+    DATEADD(DAY, -16, GETDATE()),
+    2
+),
+
+(
+    N'Xiaomi 14',
+    N'Xiaomi 14 cấu hình mạnh, camera chất lượng cao.',
+    16990000,
+    NULL,
+    1,
+    DATEADD(DAY, -10, GETDATE()),
+    2
+),
+
+(
+    N'OPPO Reno12',
+    N'OPPO Reno12 thiết kế hiện đại, hỗ trợ sạc nhanh.',
+    12990000,
+    NULL,
+    1,
+    DATEADD(DAY, -3, GETDATE()),
+    2
+);
+GO
+
+
+/* ================= PHỤ KIỆN ================= */
+
+INSERT INTO Products
+(ProductName, Description, Price, Images, Status, CreatedDate, CategoryId)
+VALUES
+
+(
+    N'Logitech MX Master 3S',
+    N'Chuột không dây cao cấp Logitech MX Master 3S.',
+    2490000,
+    NULL,
+    1,
+    DATEADD(DAY, -21, GETDATE()),
+    3
+),
+
+(
+    N'Logitech K380',
+    N'Bàn phím Bluetooth Logitech K380 nhỏ gọn.',
+    790000,
+    NULL,
+    1,
+    DATEADD(DAY, -15, GETDATE()),
+    3
+),
+
+(
+    N'Sạc nhanh Anker 65W',
+    N'Củ sạc nhanh Anker công suất 65W.',
+    1190000,
+    NULL,
+    1,
+    DATEADD(DAY, -9, GETDATE()),
+    3
+),
+
+(
+    N'USB-C Hub 8 in 1',
+    N'Hub USB-C đa năng với HDMI, USB và đầu đọc thẻ nhớ.',
+    890000,
+    NULL,
+    1,
+    DATEADD(DAY, -2, GETDATE()),
+    3
+);
+GO
+
+
+/* ================= TABLET ================= */
+
+INSERT INTO Products
+(ProductName, Description, Price, Images, Status, CreatedDate, CategoryId)
+VALUES
+
+(
+    N'iPad Air M2',
+    N'Apple iPad Air sử dụng chip M2.',
+    16990000,
+    NULL,
+    1,
+    DATEADD(DAY, -20, GETDATE()),
+    4
+),
+
+(
+    N'iPad Gen 10',
+    N'iPad thế hệ 10 phù hợp học tập và giải trí.',
+    10990000,
+    NULL,
+    1,
+    DATEADD(DAY, -14, GETDATE()),
+    4
+),
+
+(
+    N'Samsung Galaxy Tab S9',
+    N'Máy tính bảng Galaxy Tab S9 với màn hình AMOLED.',
+    17990000,
+    NULL,
+    1,
+    DATEADD(DAY, -8, GETDATE()),
+    4
+),
+
+(
+    N'Xiaomi Pad 6',
+    N'Xiaomi Pad 6 màn hình lớn, cấu hình tốt.',
+    8990000,
+    NULL,
+    1,
+    DATEADD(DAY, -1, GETDATE()),
+    4
+);
+GO
+
+
+/* ================= ĐỒNG HỒ ================= */
+
+INSERT INTO Products
+(ProductName, Description, Price, Images, Status, CreatedDate, CategoryId)
+VALUES
+
+(
+    N'Apple Watch Series 9',
+    N'Đồng hồ thông minh Apple Watch Series 9.',
+    9990000,
+    NULL,
+    1,
+    DATEADD(DAY, -19, GETDATE()),
+    5
+),
+
+(
+    N'Samsung Galaxy Watch 6',
+    N'Galaxy Watch 6 hỗ trợ theo dõi vận động.',
+    5990000,
+    NULL,
+    1,
+    DATEADD(DAY, -13, GETDATE()),
+    5
+),
+
+(
+    N'Garmin Forerunner 165',
+    N'Đồng hồ Garmin dành cho chạy bộ và luyện tập thể thao.',
+    6490000,
+    NULL,
+    1,
+    DATEADD(DAY, -7, GETDATE()),
+    5
+),
+
+(
+    N'Xiaomi Watch 2',
+    N'Đồng hồ thông minh Xiaomi Watch 2.',
+    4490000,
+    NULL,
+    1,
+    GETDATE(),
+    5
+);
+GO
+
+
+/* ================= ÂM THANH ================= */
+
+INSERT INTO Products
+(ProductName, Description, Price, Images, Status, CreatedDate, CategoryId)
+VALUES
+
+(
+    N'AirPods Pro 2',
+    N'Tai nghe Apple AirPods Pro thế hệ 2 hỗ trợ chống ồn chủ động.',
+    5790000,
+    NULL,
+    1,
+    DATEADD(DAY, -17, GETDATE()),
+    6
+),
+
+(
+    N'Sony WH-1000XM5',
+    N'Tai nghe chụp tai Sony với khả năng chống ồn cao cấp.',
+    8490000,
+    NULL,
+    1,
+    DATEADD(DAY, -11, GETDATE()),
+    6
+),
+
+(
+    N'JBL Flip 6',
+    N'Loa Bluetooth JBL Flip 6 nhỏ gọn, chống nước.',
+    2690000,
+    NULL,
+    1,
+    DATEADD(DAY, -6, GETDATE()),
+    6
+),
+
+(
+    N'JBL Charge 5',
+    N'Loa Bluetooth JBL Charge 5 với thời lượng pin dài.',
+    3490000,
+    NULL,
+    1,
+    GETDATE(),
+    6
+);
+GO
+
+
+/* =========================================================
+   KIỂM TRA
+   ========================================================= */
+
+SELECT * FROM [User];
+GO
+
+SELECT * FROM categories;
+GO
+
+SELECT * FROM Products
+ORDER BY CreatedDate DESC, ProductId DESC;
+GO
+
+
+/* =========================================================
+   CHECK QUAN HỆ CATEGORY 1-N PRODUCT
+   ========================================================= */
+
+SELECT
+    c.CategoryId,
+    c.CategoryName,
+    p.ProductId,
+    p.ProductName
+FROM categories c
+LEFT JOIN Products p
+    ON c.CategoryId = p.CategoryId
+ORDER BY
+    c.CategoryId,
+    p.ProductId;
+GO
+
+
+/* =========================================================
+   CHECK SỐ SẢN PHẨM MỖI CATEGORY
+   ========================================================= */
+
+SELECT
+    c.CategoryName,
+    COUNT(p.ProductId) AS TotalProducts
+FROM categories c
+LEFT JOIN Products p
+    ON c.CategoryId = p.CategoryId
+GROUP BY
+    c.CategoryId,
+    c.CategoryName
+ORDER BY c.CategoryId;
+GO
+
+
+/* =========================================================
+   CHECK 10 SẢN PHẨM MỚI NHẤT
+   ========================================================= */
+
+SELECT TOP 10
+    ProductId,
+    ProductName,
+    Price,
+    CreatedDate
+FROM Products
+WHERE Status = 1
+ORDER BY
+    CreatedDate DESC,
+    ProductId DESC;
+GO
+
+
+/* =========================================================
+   CHECK PAGINATION 6 SP / TRANG
+
+   PAGE 1
+   ========================================================= */
+
+SELECT *
+FROM Products
+WHERE Status = 1
+ORDER BY
+    CreatedDate DESC,
+    ProductId DESC
+OFFSET 0 ROWS
+FETCH NEXT 6 ROWS ONLY;
+GO
+
+
+/* PAGE 2 */
+
+SELECT *
+FROM Products
+WHERE Status = 1
+ORDER BY
+    CreatedDate DESC,
+    ProductId DESC
+OFFSET 6 ROWS
+FETCH NEXT 6 ROWS ONLY;
+GO
+
+
+/* PAGE 3 */
+
+SELECT *
+FROM Products
+WHERE Status = 1
+ORDER BY
+    CreatedDate DESC,
+    ProductId DESC
+OFFSET 12 ROWS
+FETCH NEXT 6 ROWS ONLY;
+GO
+
+
+/* PAGE 4 */
+
+SELECT *
+FROM Products
+WHERE Status = 1
+ORDER BY
+    CreatedDate DESC,
+    ProductId DESC
+OFFSET 18 ROWS
+FETCH NEXT 6 ROWS ONLY;
 GO

@@ -1,28 +1,23 @@
 package vn.iotstar.service.impl;
 
-import vn.iotstar.dao.UserDao;
-import vn.iotstar.dao.impl.UserDaoImpl;
-import vn.iotstar.model.User;
-import vn.iotstar.service.UserService;
+import vn.iotstar.dao.IUserDao;
+import vn.iotstar.dao.impl.UserDao;
+import vn.iotstar.entity.User;
+import vn.iotstar.service.IUserService;
 
-public class UserServiceImpl
-        implements UserService {
+public class UserServiceImpl implements IUserService {
 
-    private final UserDao userDao =
-            new UserDaoImpl();
+    private final IUserDao userDao = new UserDao();
 
     @Override
-    public User login(
-            String username,
-            String password) {
+    public User login(String username, String password) {
 
-        User user = this.get(username);
+        User user = userDao.findByUsername(username);
 
         if (user != null
+                && user.isActive()
                 && password != null
-                && password.equals(
-                        user.getPassWord()
-                )) {
+                && password.equals(user.getPassWord())) {
 
             return user;
         }
@@ -31,7 +26,33 @@ public class UserServiceImpl
     }
 
     @Override
-    public User get(String username) {
-        return userDao.get(username);
+    public User findByUsername(String username) {
+        return userDao.findByUsername(username);
+    }
+
+    @Override
+    public User findByEmail(String email) {
+        return userDao.findByEmail(email);
+    }
+
+    @Override
+    public boolean register(User user) {
+
+        if (findByUsername(user.getUserName()) != null) {
+            return false;
+        }
+
+        if (findByEmail(user.getEmail()) != null) {
+            return false;
+        }
+
+        userDao.insert(user);
+
+        return true;
+    }
+
+    @Override
+    public void update(User user) {
+        userDao.update(user);
     }
 }

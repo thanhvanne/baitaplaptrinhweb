@@ -114,38 +114,61 @@
         <!-- MENU -->
 
         <nav class="menu">
-
-            <a href="${pageContext.request.contextPath}/admin/categories"
-               class="menu-item">
-
-                <span class="menu-icon">◉</span>
-                <span>Dashboard</span>
-
-            </a>
-
-
-            <a href="${pageContext.request.contextPath}/admin/categories"
-               class="menu-item active">
-
-                <span class="menu-icon">📁</span>
-                <span>Quản lý Danh mục</span>
-
-            </a>
-
-
-            <div class="submenu">
-
-                <a href="${pageContext.request.contextPath}/admin/category/add">
-                    ├ Thêm danh mục mới
-                </a>
-
-                <a href="${pageContext.request.contextPath}/admin/categories">
-                    └ Danh sách danh mục
-                </a>
-
-            </div>
-
-        </nav>
+		
+		    <!-- DASHBOARD -->
+		    <a href="${pageContext.request.contextPath}/admin/home"
+		       class="menu-item">
+		
+		        <span class="menu-icon">◉</span>
+		        <span>Dashboard</span>
+		
+		    </a>
+		
+		
+		    <!-- QUẢN LÝ CATEGORY -->
+		    <a href="${pageContext.request.contextPath}/admin/categories"
+		       class="menu-item active">
+		
+		        <span class="menu-icon">📁</span>
+		        <span>Quản lý Danh mục</span>
+		
+		    </a>
+		
+		    <div class="submenu">
+		
+		        <a href="${pageContext.request.contextPath}/admin/category/add">
+		            ├ Thêm danh mục mới
+		        </a>
+		
+		        <a href="${pageContext.request.contextPath}/admin/categories">
+		            └ Danh sách danh mục
+		        </a>
+		
+		    </div>
+		
+		
+		    <!-- QUẢN LÝ PRODUCT -->
+		    <a href="${pageContext.request.contextPath}/admin/products"
+		       class="menu-item">
+		
+		        <span class="menu-icon">📦</span>
+		        <span>Quản lý Sản phẩm</span>
+		
+		    </a>
+		
+		    <div class="submenu">
+		
+		        <a href="${pageContext.request.contextPath}/admin/product/add">
+		            ├ Thêm sản phẩm mới
+		        </a>
+		
+		        <a href="${pageContext.request.contextPath}/admin/products">
+		            └ Danh sách sản phẩm
+		        </a>
+		
+		    </div>
+		
+		</nav>
 
     </aside>
 

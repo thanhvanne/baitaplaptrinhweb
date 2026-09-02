@@ -4,24 +4,19 @@ import java.io.IOException;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.Cookie;
-import jakarta.servlet.http.HttpServlet;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.*;
 
-import vn.iotstar.model.User;
-import vn.iotstar.service.UserService;
+import vn.iotstar.entity.User;
+import vn.iotstar.service.IUserService;
 import vn.iotstar.service.impl.UserServiceImpl;
 import vn.iotstar.util.Constant;
 
-@WebServlet(urlPatterns = "/login")
-public class LoginController
-        extends HttpServlet {
+@WebServlet("/login")
+public class LoginController extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
 
-    private final UserService service =
+    private final IUserService service =
             new UserServiceImpl();
 
     @Override
@@ -30,48 +25,17 @@ public class LoginController
             HttpServletResponse resp)
             throws ServletException, IOException {
 
-        HttpSession session =
-                req.getSession(false);
+        HttpSession session = req.getSession(false);
 
         if (session != null
                 && session.getAttribute(
-                        Constant.SESSION_ACCOUNT
-                ) != null) {
+                Constant.SESSION_ACCOUNT) != null) {
 
             resp.sendRedirect(
-                    req.getContextPath()
-                    + "/waiting"
+                    req.getContextPath() + "/waiting"
             );
 
             return;
-        }
-
-        Cookie[] cookies =
-                req.getCookies();
-
-        if (cookies != null) {
-
-            for (Cookie c : cookies) {
-
-                if (Constant.COOKIE_REMEMBER
-                        .equals(c.getName())) {
-
-                    session =
-                            req.getSession(true);
-
-                    session.setAttribute(
-                            Constant.SESSION_USERNAME,
-                            c.getValue()
-                    );
-
-                    resp.sendRedirect(
-                            req.getContextPath()
-                            + "/waiting"
-                    );
-
-                    return;
-                }
-            }
         }
 
         req.getRequestDispatcher(
@@ -86,7 +50,6 @@ public class LoginController
             throws ServletException, IOException {
 
         req.setCharacterEncoding("UTF-8");
-        resp.setCharacterEncoding("UTF-8");
 
         String username =
                 req.getParameter("username");
@@ -97,14 +60,14 @@ public class LoginController
         String remember =
                 req.getParameter("remember");
 
-        if (username == null
-                || username.isBlank()
-                || password == null
-                || password.isBlank()) {
+        User user =
+                service.findByUsername(username);
+
+        if (user != null && !user.isActive()) {
 
             req.setAttribute(
                     "alert",
-                    "Tài khoản hoặc mật khẩu không được rỗng"
+                    "Tài khoản chưa được kích hoạt."
             );
 
             req.getRequestDispatcher(
@@ -114,56 +77,51 @@ public class LoginController
             return;
         }
 
-        User user =
-                service.login(
-                        username.trim(),
-                        password.trim()
-                );
+        user = service.login(username, password);
 
-        if (user != null) {
-
-            HttpSession session =
-                    req.getSession(true);
-
-            session.setAttribute(
-                    Constant.SESSION_ACCOUNT,
-                    user
-            );
-
-            if ("on".equals(remember)) {
-
-                Cookie cookie =
-                        new Cookie(
-                                Constant.COOKIE_REMEMBER,
-                                username.trim()
-                        );
-
-                cookie.setMaxAge(30 * 60);
-
-                cookie.setPath(
-                        req.getContextPath().isEmpty()
-                        ? "/"
-                        : req.getContextPath()
-                );
-
-                resp.addCookie(cookie);
-            }
-
-            resp.sendRedirect(
-                    req.getContextPath()
-                    + "/waiting"
-            );
-
-        } else {
+        if (user == null) {
 
             req.setAttribute(
                     "alert",
-                    "Tài khoản hoặc mật khẩu không đúng"
+                    "Tài khoản hoặc mật khẩu không đúng."
             );
 
             req.getRequestDispatcher(
                     "/views/login.jsp"
             ).forward(req, resp);
+
+            return;
         }
+
+        HttpSession session =
+                req.getSession(true);
+
+        session.setAttribute(
+                Constant.SESSION_ACCOUNT,
+                user
+        );
+
+        if ("on".equals(remember)) {
+
+            Cookie cookie =
+                    new Cookie(
+                            Constant.COOKIE_REMEMBER,
+                            username
+                    );
+
+            cookie.setMaxAge(30 * 60);
+
+            cookie.setPath(
+                    req.getContextPath().isEmpty()
+                            ? "/"
+                            : req.getContextPath()
+            );
+
+            resp.addCookie(cookie);
+        }
+
+        resp.sendRedirect(
+                req.getContextPath() + "/waiting"
+        );
     }
 }

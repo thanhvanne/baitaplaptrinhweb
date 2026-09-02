@@ -6,497 +6,281 @@
 <html lang="vi">
 
 <head>
-
     <meta charset="UTF-8">
 
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>Trang chủ | ServletAssignment</title>
+    <title>Trang chủ | ServletShop</title>
 
-    <style>
-
-        * {
-            box-sizing: border-box;
-        }
-
-        html,
-        body {
-            margin: 0;
-
-            min-height: 100%;
-
-            font-family: Arial, Helvetica, sans-serif;
-
-            color: #555;
-            background: #0797e3;
-        }
-
-
-        /* TOPBAR */
-
-        .topbar {
-            height: 52px;
-
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-
-            padding: 0 20px;
-
-            background: #078ed3;
-            color: white;
-
-            border-bottom:
-                1px solid rgba(255,255,255,.3);
-        }
-
-        .brand {
-            font-size: 22px;
-        }
-
-        .topbar-right {
-            display: flex;
-            align-items: center;
-
-            gap: 14px;
-
-            font-size: 13px;
-        }
-
-        .logout-btn {
-            padding: 7px 12px;
-
-            background: #e85b55;
-            color: white;
-
-            border-radius: 2px;
-
-            text-decoration: none;
-        }
-
-
-        /* LAYOUT */
-
-        .layout {
-            display: flex;
-
-            min-height: calc(100vh - 52px);
-        }
-
-
-        /* SIDEBAR */
-
-        .sidebar {
-            width: 235px;
-
-            flex: 0 0 235px;
-
-            color: white;
-        }
-
-        .user-panel {
-            padding: 30px 15px;
-
-            text-align: center;
-        }
-
-        .avatar {
-            width: 95px;
-            height: 95px;
-
-            margin: 0 auto 13px;
-
-            display: flex;
-            align-items: center;
-            justify-content: center;
-
-            background: white;
-            color: #0797e3;
-
-            border:
-                4px solid rgba(255,255,255,.35);
-
-            border-radius: 50%;
-
-            font-size: 46px;
-        }
-
-        .user-name {
-            margin-bottom: 7px;
-
-            font-size: 14px;
-            font-weight: bold;
-        }
-
-        .user-role {
-            color: #e7f7ff;
-
-            font-size: 12px;
-        }
-
-        .menu-item {
-            min-height: 52px;
-
-            display: flex;
-            align-items: center;
-
-            gap: 12px;
-
-            padding: 0 18px;
-
-            color: white;
-
-            text-decoration: none;
-        }
-
-        .menu-item.active {
-            background: #111;
-        }
-
-        .menu-icon {
-            width: 28px;
-
-            text-align: center;
-
-            font-size: 20px;
-        }
-
-
-        /* CONTENT */
-
-        .main-content {
-            flex: 1;
-
-            min-width: 0;
-
-            padding: 28px 25px 45px;
-        }
-
-        .content-box {
-            min-height: 650px;
-
-            padding: 20px;
-
-            background: white;
-
-            border: 1px solid #ddd;
-
-            box-shadow:
-                0 1px 3px rgba(0,0,0,.15);
-        }
-
-        .page-header {
-            margin-bottom: 25px;
-        }
-
-        .page-header h1 {
-            margin: 0 0 6px;
-
-            color: #b54c50;
-
-            font-size: 25px;
-            font-weight: 400;
-        }
-
-        .page-header p {
-            margin: 0;
-
-            color: #777;
-
-            font-size: 12px;
-        }
-
-        .welcome-card {
-            padding: 22px;
-
-            border: 1px solid #ddd;
-
-            background: #fafafa;
-        }
-
-        .welcome-card h2 {
-            margin: 0 0 10px;
-
-            color: #555;
-
-            font-size: 19px;
-            font-weight: 400;
-        }
-
-        .welcome-card p {
-            margin: 0;
-
-            color: #777;
-
-            font-size: 13px;
-
-            line-height: 1.6;
-        }
-
-        .footer {
-            margin-top: 30px;
-
-            color: white;
-
-            text-align: right;
-
-            font-size: 12px;
-        }
-
-
-        /* MOBILE */
-
-        .mobile-btn {
-            display: none;
-
-            border: 0;
-
-            background: transparent;
-            color: white;
-
-            font-size: 22px;
-
-            cursor: pointer;
-        }
-
-        @media (max-width: 700px) {
-
-            .mobile-btn {
-                display: inline-block;
-            }
-
-            .brand {
-                display: flex;
-                align-items: center;
-                gap: 10px;
-            }
-
-            .sidebar {
-                position: fixed;
-
-                top: 52px;
-                bottom: 0;
-                left: -235px;
-
-                z-index: 1000;
-
-                width: 235px;
-
-                background: #0797e3;
-
-                transition: left .2s;
-            }
-
-            body.sidebar-open .sidebar {
-                left: 0;
-            }
-
-            .main-content {
-                width: 100%;
-
-                padding: 15px 10px;
-            }
-
-            .hello-text {
-                display: none;
-            }
-
-        }
-
-    </style>
-
+    <link rel="stylesheet"
+          href="${pageContext.request.contextPath}/assets/css/shop.css">
 </head>
 
 <body>
 
+<header class="shop-header">
 
-<header class="topbar">
+    <div class="header-main">
 
-    <div class="brand">
-
-        <button type="button"
-                class="mobile-btn"
-                onclick="toggleSidebar()">
-
-            ☰
-
-        </button>
-
-        Dashboard
-
-    </div>
-
-
-    <div class="topbar-right">
-
-        <span class="hello-text">
-
-            Xin chào
-
-            <strong>
-
-                <c:choose>
-
-                    <c:when test="${not empty sessionScope.account.fullName}">
-                        <c:out value="${sessionScope.account.fullName}"/>
-                    </c:when>
-
-                    <c:when test="${not empty sessionScope.account.userName}">
-                        <c:out value="${sessionScope.account.userName}"/>
-                    </c:when>
-
-                    <c:otherwise>
-                        Guest
-                    </c:otherwise>
-
-                </c:choose>
-
-            </strong>
-
-        </span>
-
-
-        <a href="${pageContext.request.contextPath}/logout"
-           class="logout-btn"
-           onclick="return confirm('Đăng xuất?')">
-
-            Đăng xuất
-
+        <a href="${pageContext.request.contextPath}/home"
+           class="logo">
+            Servlet<span>Shop</span>
         </a>
+
+        <div class="header-user">
+
+            <c:choose>
+                <c:when test="${sessionScope.account != null}">
+
+                    <span class="hello-text">
+                        Xin chào,
+
+                        <strong>
+                            <c:choose>
+                                <c:when test="${not empty sessionScope.account.fullName}">
+                                    <c:out value="${sessionScope.account.fullName}"/>
+                                </c:when>
+
+                                <c:otherwise>
+                                    <c:out value="${sessionScope.account.userName}"/>
+                                </c:otherwise>
+                            </c:choose>
+                        </strong>
+                    </span>
+
+                    <a href="${pageContext.request.contextPath}/logout"
+                       class="logout-link"
+                       onclick="return confirm('Đăng xuất?')">
+                        Đăng xuất
+                    </a>
+
+                </c:when>
+
+                <c:otherwise>
+
+                    <a href="${pageContext.request.contextPath}/login"
+                       class="login-link">
+                        Đăng nhập
+                    </a>
+
+                </c:otherwise>
+            </c:choose>
+
+        </div>
 
     </div>
 
 </header>
 
 
-<div class="layout">
+<nav class="shop-nav">
+
+    <div class="nav-inner">
+
+        <a href="${pageContext.request.contextPath}/home"
+           class="nav-item active">
+            Trang chủ
+        </a>
+
+        <a href="${pageContext.request.contextPath}/product"
+           class="nav-item">
+            Sản phẩm
+        </a>
+
+    </div>
+
+</nav>
 
 
-    <!-- SIDEBAR -->
+<main class="shop-main">
 
-    <aside class="sidebar">
+    <section class="hero">
 
-        <div class="user-panel">
+        <div class="hero-content">
 
-            <div class="avatar">
-                👤
+            <span class="hero-label">
+                SẢN PHẨM MỚI
+            </span>
+
+            <h1>
+                Khám phá những sản phẩm mới nhất
+            </h1>
+
+            <p>
+                Cập nhật những sản phẩm công nghệ mới
+                trong hệ thống. Xem thông tin, giá bán
+                và chi tiết từng sản phẩm.
+            </p>
+
+            <a href="${pageContext.request.contextPath}/product"
+               class="hero-button">
+                Xem tất cả sản phẩm
+            </a>
+
+        </div>
+
+        <div class="hero-icon">
+            🛍️
+        </div>
+
+    </section>
+
+
+    <section>
+
+        <div class="section-heading">
+
+            <div>
+
+                <h2>
+                    10 sản phẩm mới nhất
+                </h2>
+
+                <p>
+                    Các sản phẩm được cập nhật gần đây
+                </p>
+
             </div>
 
-
-            <div class="user-name">
-
-                <c:choose>
-
-                    <c:when test="${not empty sessionScope.account.fullName}">
-                        <c:out value="${sessionScope.account.fullName}"/>
-                    </c:when>
-
-                    <c:when test="${not empty sessionScope.account.userName}">
-                        <c:out value="${sessionScope.account.userName}"/>
-                    </c:when>
-
-                    <c:otherwise>
-                        Guest
-                    </c:otherwise>
-
-                </c:choose>
-
-            </div>
-
-            <div class="user-role">
-                Thành viên
-            </div>
+            <a href="${pageContext.request.contextPath}/product"
+               class="view-all">
+                Xem tất cả →
+            </a>
 
         </div>
 
 
-        <nav>
+        <div class="product-grid">
 
-            <a href="${pageContext.request.contextPath}/home"
-               class="menu-item active">
+            <c:choose>
 
-                <span class="menu-icon">
-                    ◉
-                </span>
+                <c:when test="${empty products}">
 
-                Trang chủ
+                    <div class="empty-state">
+                        Hiện chưa có sản phẩm nào.
+                    </div>
 
-            </a>
+                </c:when>
 
-        </nav>
+                <c:otherwise>
 
-    </aside>
+                    <c:forEach items="${products}" var="p">
 
+                        <article class="product-card">
 
-    <!-- CONTENT -->
+                            <div class="product-image">
 
-    <main class="main-content">
+                                <span class="product-badge">
+                                    Mới
+                                </span>
 
-        <section class="content-box">
+                                <c:choose>
 
+                                    <c:when test="${empty p.images}">
 
-            <div class="page-header">
+                                        <div class="no-product-image">
 
-                <h1>Trang người dùng</h1>
+                                            <span class="icon">
+                                                🖼️
+                                            </span>
 
-                <p>
-                    ServletAssignment
-                </p>
+                                            <span>
+                                                Chưa có ảnh
+                                            </span>
 
-            </div>
+                                        </div>
 
+                                    </c:when>
 
-            <div class="welcome-card">
+                                    <c:when test="${p.images.startsWith('http://') || p.images.startsWith('https://')}">
 
-                <h2>
+                                        <img src="<c:out value='${p.images}'/>"
+                                             alt="<c:out value='${p.productName}'/>">
 
-                    Xin chào,
+                                    </c:when>
 
-                    <c:choose>
+                                    <c:otherwise>
 
-                        <c:when test="${not empty sessionScope.account.fullName}">
-                            <c:out value="${sessionScope.account.fullName}"/>
-                        </c:when>
+                                        <c:url value="/image"
+                                               var="imgUrl">
+                                            <c:param name="fname"
+                                                     value="${p.images}"/>
+                                        </c:url>
 
-                        <c:otherwise>
-                            <c:out value="${sessionScope.account.userName}"/>
-                        </c:otherwise>
+                                        <img src="${imgUrl}"
+                                             alt="<c:out value='${p.productName}'/>">
 
-                    </c:choose>
+                                    </c:otherwise>
 
-                </h2>
+                                </c:choose>
 
-                <p>
-                    Bạn đã đăng nhập thành công.
-                    Hiện tại tài khoản người dùng chưa có
-                    chức năng quản trị danh mục.
-                </p>
-
-            </div>
-
-        </section>
-
-
-        <footer class="footer">
-            ServletAssignment
-        </footer>
-
-    </main>
-
-</div>
+                            </div>
 
 
-<script>
+                            <div class="product-body">
 
-    function toggleSidebar() {
+                                <div class="product-category">
+                                    <c:out value="${p.category.categoryname}"/>
+                                </div>
 
-        document.body.classList.toggle(
-            "sidebar-open"
-        );
-    }
+                                <h3 class="product-name">
+                                    <c:out value="${p.productName}"/>
+                                </h3>
 
-</script>
+                                <div class="product-price">
+                                    <c:out value="${p.price}"/>
+                                    VNĐ
+                                </div>
+
+                                <div class="product-actions">
+
+                                    <c:url value="/product/detail"
+                                           var="detailUrl">
+                                        <c:param name="id"
+                                                 value="${p.productId}"/>
+                                    </c:url>
+
+                                    <a href="${detailUrl}"
+                                       class="detail-button">
+                                        Xem chi tiết
+                                    </a>
+
+                                </div>
+
+                            </div>
+
+                        </article>
+
+                    </c:forEach>
+
+                </c:otherwise>
+
+            </c:choose>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<footer class="shop-footer">
+
+    <div class="footer-inner">
+
+        <div class="footer-brand">
+            ServletShop
+        </div>
+
+        <div>
+            ServletAssignment · Java Servlet/JSP · JPA
+        </div>
+
+    </div>
+
+</footer>
 
 </body>
+
 </html>

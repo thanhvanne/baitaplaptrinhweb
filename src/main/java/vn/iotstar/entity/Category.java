@@ -4,14 +4,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.NamedQuery;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.NotEmpty;
 
 @Entity
@@ -47,6 +40,9 @@ public class Category implements Serializable {
 
     @OneToMany(mappedBy = "category")
     private List<Video> videos = new ArrayList<>();
+
+    @OneToMany(mappedBy = "category")
+    private List<Product> products = new ArrayList<>();
 
     public Category() {
     }
@@ -91,14 +87,22 @@ public class Category implements Serializable {
         this.videos = videos;
     }
 
+    public List<Product> getProducts() {
+        return products;
+    }
+
+    public void setProducts(List<Product> products) {
+        this.products = products;
+    }
+
     public Video addVideo(Video video) {
-        getVideos().add(video);
+        videos.add(video);
         video.setCategory(this);
         return video;
     }
 
     public Video removeVideo(Video video) {
-        getVideos().remove(video);
+        videos.remove(video);
         video.setCategory(null);
         return video;
     }
