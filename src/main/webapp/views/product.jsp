@@ -5,409 +5,219 @@
            uri="jakarta.tags.core" %>
 
 <!DOCTYPE html>
-<html lang="vi">
+
+<html>
 
 <head>
-
-    <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
 
     <title>
         Sản phẩm | ServletShop
     </title>
-
-    <link rel="stylesheet"
-          href="${pageContext.request.contextPath}/assets/css/shop.css">
 
 </head>
 
 <body>
 
 
-<!-- HEADER -->
+<div class="profile-header">
 
-<header class="shop-header">
+    <h1>
+        Tất cả sản phẩm
+    </h1>
 
-    <div class="header-main">
+    <p>
+        Danh sách sản phẩm -
+        6 sản phẩm trên mỗi trang
+    </p>
 
-        <a href="${pageContext.request.contextPath}/home"
-           class="logo">
+</div>
 
-            Servlet<span>Shop</span>
 
-        </a>
+<div class="product-grid">
 
+    <c:choose>
 
-        <div class="header-user">
+        <c:when test="${empty products}">
 
-            <c:choose>
+            <div class="empty-state">
 
-                <c:when test="${sessionScope.account != null}">
+                Không có sản phẩm để hiển thị.
 
-                    <span class="hello-text">
+            </div>
 
-                        Xin chào,
+        </c:when>
 
-                        <strong>
 
-                            <c:choose>
+        <c:otherwise>
 
-                                <c:when test="${not empty sessionScope.account.fullName}">
-                                    <c:out value="${sessionScope.account.fullName}"/>
-                                </c:when>
+            <c:forEach items="${products}"
+                       var="p">
 
-                                <c:otherwise>
-                                    <c:out value="${sessionScope.account.userName}"/>
-                                </c:otherwise>
 
-                            </c:choose>
+                <article class="product-card">
 
-                        </strong>
 
-                    </span>
+                    <div class="product-image">
 
+                        <c:choose>
 
-                    <a href="${pageContext.request.contextPath}/logout"
-                       class="logout-link"
-                       onclick="return confirm('Đăng xuất?')">
+                            <c:when test="${empty p.images}">
 
-                        Đăng xuất
+                                <span>
+                                    🖼️ Chưa có ảnh
+                                </span>
 
-                    </a>
+                            </c:when>
 
-                </c:when>
 
+                            <c:when test="${p.images.startsWith('http://')
+                                           || p.images.startsWith('https://')}">
 
-                <c:otherwise>
+                                <img src="<c:out value='${p.images}'/>"
+                                     alt="<c:out value='${p.productName}'/>">
 
-                    <a href="${pageContext.request.contextPath}/login"
-                       class="login-link">
+                            </c:when>
 
-                        Đăng nhập
 
-                    </a>
+                            <c:otherwise>
 
-                </c:otherwise>
+                                <c:url value="/image"
+                                       var="imgUrl">
 
-            </c:choose>
-
-        </div>
-
-    </div>
-
-</header>
-
-
-<!-- NAV -->
-
-<nav class="shop-nav">
-
-    <div class="nav-inner">
-
-        <a href="${pageContext.request.contextPath}/home"
-           class="nav-item">
-
-            Trang chủ
-
-        </a>
-
-
-        <a href="${pageContext.request.contextPath}/product"
-           class="nav-item active">
-
-            Sản phẩm
-
-        </a>
-
-    </div>
-
-</nav>
-
-
-<!-- MAIN -->
-
-<main class="shop-main">
-
-
-    <!-- BANNER -->
-
-    <section class="page-banner">
-
-        <h1>
-            Tất cả sản phẩm
-        </h1>
-
-        <p>
-            Danh sách sản phẩm được phân trang
-            6 sản phẩm trên mỗi trang.
-        </p>
-
-    </section>
-
-
-    <!-- PRODUCTS -->
-
-    <div class="product-grid">
-
-
-        <c:choose>
-
-
-            <c:when test="${empty products}">
-
-                <div class="empty-state">
-
-                    Không có sản phẩm để hiển thị.
-
-                </div>
-
-            </c:when>
-
-
-            <c:otherwise>
-
-
-                <c:forEach items="${products}"
-                           var="p">
-
-
-                    <article class="product-card">
-
-
-                        <!-- IMAGE -->
-
-                        <div class="product-image">
-
-
-                            <c:choose>
-
-
-                                <c:when test="${empty p.images}">
-
-                                    <div class="no-product-image">
-
-                                        <span class="icon">
-                                            🖼️
-                                        </span>
-
-                                        <span>
-                                            Chưa có ảnh
-                                        </span>
-
-                                    </div>
-
-                                </c:when>
-
-
-                                <c:when test="${p.images.startsWith('http://')
-                                               || p.images.startsWith('https://')}">
-
-                                    <img src="<c:out value='${p.images}'/>"
-                                         alt="<c:out value='${p.productName}'/>">
-
-                                </c:when>
-
-
-                                <c:otherwise>
-
-                                    <c:url value="/image"
-                                           var="imgUrl">
-
-                                        <c:param name="fname"
-                                                 value="${p.images}"/>
-
-                                    </c:url>
-
-
-                                    <img src="${imgUrl}"
-                                         alt="<c:out value='${p.productName}'/>">
-
-                                </c:otherwise>
-
-
-                            </c:choose>
-
-
-                        </div>
-
-
-                        <!-- BODY -->
-
-                        <div class="product-body">
-
-
-                            <div class="product-category">
-
-                                <c:out value="${p.category.categoryname}"/>
-
-                            </div>
-
-
-                            <h2 class="product-name">
-
-                                <c:out value="${p.productName}"/>
-
-                            </h2>
-
-
-                            <div class="product-price">
-
-                                <c:out value="${p.price}"/>
-                                VNĐ
-
-                            </div>
-
-
-                            <div class="product-actions">
-
-
-                                <c:url value="/product/detail"
-                                       var="detailUrl">
-
-                                    <c:param name="id"
-                                             value="${p.productId}"/>
+                                    <c:param name="fname"
+                                             value="${p.images}"/>
 
                                 </c:url>
 
+                                <img src="${imgUrl}"
+                                     alt="<c:out value='${p.productName}'/>">
 
-                                <a href="${detailUrl}"
-                                   class="detail-button">
+                            </c:otherwise>
 
-                                    Xem chi tiết
+                        </c:choose>
 
-                                </a>
+                    </div>
 
 
-                            </div>
+                    <div class="product-body">
 
+                        <small>
+                            <c:out value="${p.category.categoryname}"/>
+                        </small>
+
+
+                        <h2 class="product-name">
+
+                            <c:out value="${p.productName}"/>
+
+                        </h2>
+
+
+                        <div class="product-price">
+
+                            <c:out value="${p.price}"/>
+                            VNĐ
 
                         </div>
 
 
-                    </article>
+                        <c:url value="/product/detail"
+                               var="detailUrl">
+
+                            <c:param name="id"
+                                     value="${p.productId}"/>
+
+                        </c:url>
 
 
-                </c:forEach>
+                        <a href="${detailUrl}"
+                           class="product-link">
 
+                            Xem chi tiết →
 
-            </c:otherwise>
+                        </a>
 
+                    </div>
 
-        </c:choose>
-
-
-    </div>
-
-
-    <!-- =================================================
-         PAGINATION
-         ================================================= -->
-
-    <c:if test="${totalPages > 0}">
-
-        <nav class="pagination">
-
-
-            <!-- PREVIOUS -->
-
-            <c:if test="${currentPage > 1}">
-
-                <c:url value="/product"
-                       var="previousUrl">
-
-                    <c:param name="page"
-                             value="${currentPage - 1}"/>
-
-                </c:url>
-
-
-                <a href="${previousUrl}"
-                   class="page-link">
-
-                    ←
-
-                </a>
-
-            </c:if>
-
-
-            <!-- PAGE NUMBERS -->
-
-            <c:forEach begin="1"
-                       end="${totalPages}"
-                       var="pageNumber">
-
-
-                <c:url value="/product"
-                       var="pageUrl">
-
-                    <c:param name="page"
-                             value="${pageNumber}"/>
-
-                </c:url>
-
-
-                <a href="${pageUrl}"
-                   class="page-link ${pageNumber == currentPage ? 'active' : ''}">
-
-                    ${pageNumber}
-
-                </a>
+                </article>
 
 
             </c:forEach>
 
+        </c:otherwise>
 
-            <!-- NEXT -->
+    </c:choose>
 
-            <c:if test="${currentPage < totalPages}">
-
-                <c:url value="/product"
-                       var="nextUrl">
-
-                    <c:param name="page"
-                             value="${currentPage + 1}"/>
-
-                </c:url>
+</div>
 
 
-                <a href="${nextUrl}"
-                   class="page-link">
+<!-- PAGINATION -->
 
-                    →
+<c:if test="${totalPages > 0}">
 
-                </a>
-
-            </c:if>
+    <div class="pagination">
 
 
-        </nav>
+        <c:if test="${currentPage > 1}">
 
-    </c:if>
+            <c:url value="/product"
+                   var="previousUrl">
+
+                <c:param name="page"
+                         value="${currentPage - 1}"/>
+
+            </c:url>
+
+            <a href="${previousUrl}">
+                ←
+            </a>
+
+        </c:if>
 
 
-</main>
+        <c:forEach begin="1"
+                   end="${totalPages}"
+                   var="i">
+
+            <c:url value="/product"
+                   var="pageUrl">
+
+                <c:param name="page"
+                         value="${i}"/>
+
+            </c:url>
 
 
-<!-- FOOTER -->
+            <a href="${pageUrl}"
+               class="${i == currentPage ? 'active' : ''}">
 
-<footer class="shop-footer">
+                ${i}
 
-    <div class="footer-inner">
+            </a>
 
-        <div class="footer-brand">
-            ServletShop
-        </div>
+        </c:forEach>
 
-        <div>
-            ServletAssignment · Products
-        </div>
+
+        <c:if test="${currentPage < totalPages}">
+
+            <c:url value="/product"
+                   var="nextUrl">
+
+                <c:param name="page"
+                         value="${currentPage + 1}"/>
+
+            </c:url>
+
+            <a href="${nextUrl}">
+                →
+            </a>
+
+        </c:if>
+
 
     </div>
 
-</footer>
+</c:if>
 
 
 </body>

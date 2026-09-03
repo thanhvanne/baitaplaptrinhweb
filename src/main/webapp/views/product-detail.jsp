@@ -5,332 +5,252 @@
            uri="jakarta.tags.core" %>
 
 <!DOCTYPE html>
-<html lang="vi">
+
+<html>
 
 <head>
-
-    <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
 
     <title>
         <c:out value="${product.productName}"/>
         | ServletShop
     </title>
 
-    <link rel="stylesheet"
-          href="${pageContext.request.contextPath}/assets/css/shop.css">
+    <style>
+
+        .detail-card {
+            display: grid;
+
+            grid-template-columns:
+                minmax(0, 1fr)
+                minmax(0, 1.1fr);
+
+            gap: 35px;
+
+            padding: 28px;
+
+            background: white;
+
+            border: 1px solid #e0e4e7;
+            border-radius: 7px;
+        }
+
+        .detail-image {
+            height: 400px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            padding: 20px;
+
+            background: #fafafa;
+
+            border: 1px solid #eee;
+        }
+
+        .detail-image img {
+            max-width: 100%;
+            max-height: 100%;
+
+            object-fit: contain;
+        }
+
+        .detail-category {
+            display: inline-block;
+
+            margin-bottom: 10px;
+            padding: 5px 8px;
+
+            background: #eaf7fd;
+            color: #078fd1;
+
+            font-size: 12px;
+        }
+
+        .detail-title {
+            margin: 5px 0 15px;
+
+            color: #18354b;
+
+            font-size: 29px;
+        }
+
+        .detail-price {
+            margin-bottom: 22px;
+
+            color: #d33;
+
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .detail-description {
+            color: #666;
+
+            line-height: 1.8;
+
+            font-size: 14px;
+
+            white-space: pre-line;
+        }
+
+        .detail-back {
+            display: inline-block;
+
+            margin-top: 25px;
+            padding: 9px 13px;
+
+            background: #707b83;
+            color: white;
+
+            border-radius: 4px;
+
+            text-decoration: none;
+
+            font-size: 13px;
+        }
+
+        @media (max-width: 700px) {
+
+            .detail-card {
+                grid-template-columns: 1fr;
+            }
+
+            .detail-image {
+                height: 320px;
+            }
+        }
+
+    </style>
 
 </head>
 
 <body>
 
 
-<!-- HEADER -->
+<div class="profile-header">
 
-<header class="shop-header">
+    <h1>
+        Chi tiết sản phẩm
+    </h1>
 
-    <div class="header-main">
+    <p>
+        Thông tin chi tiết sản phẩm
+    </p>
 
-        <a href="${pageContext.request.contextPath}/home"
-           class="logo">
-
-            Servlet<span>Shop</span>
-
-        </a>
+</div>
 
 
-        <div class="header-user">
+<div class="detail-card">
 
+
+    <!-- IMAGE -->
+
+    <div class="detail-image">
+
+        <c:choose>
+
+            <c:when test="${empty product.images}">
+
+                <span>
+                    🖼️ Chưa có hình ảnh
+                </span>
+
+            </c:when>
+
+
+            <c:when test="${product.images.startsWith('http://')
+                           || product.images.startsWith('https://')}">
+
+                <img src="<c:out value='${product.images}'/>"
+                     alt="<c:out value='${product.productName}'/>">
+
+            </c:when>
+
+
+            <c:otherwise>
+
+                <c:url value="/image"
+                       var="imgUrl">
+
+                    <c:param name="fname"
+                             value="${product.images}"/>
+
+                </c:url>
+
+                <img src="${imgUrl}"
+                     alt="<c:out value='${product.productName}'/>">
+
+            </c:otherwise>
+
+        </c:choose>
+
+    </div>
+
+
+    <!-- INFORMATION -->
+
+    <div>
+
+        <div class="detail-category">
+
+            <c:out value="${product.category.categoryname}"/>
+
+        </div>
+
+
+        <h1 class="detail-title">
+
+            <c:out value="${product.productName}"/>
+
+        </h1>
+
+
+        <div class="detail-price">
+
+            <c:out value="${product.price}"/>
+            VNĐ
+
+        </div>
+
+
+        <h3>
+            Mô tả sản phẩm
+        </h3>
+
+
+        <div class="detail-description">
 
             <c:choose>
 
-                <c:when test="${sessionScope.account != null}">
+                <c:when test="${not empty product.description}">
 
-                    <span class="hello-text">
-
-                        Xin chào,
-
-                        <strong>
-
-                            <c:choose>
-
-                                <c:when test="${not empty sessionScope.account.fullName}">
-
-                                    <c:out value="${sessionScope.account.fullName}"/>
-
-                                </c:when>
-
-                                <c:otherwise>
-
-                                    <c:out value="${sessionScope.account.userName}"/>
-
-                                </c:otherwise>
-
-                            </c:choose>
-
-                        </strong>
-
-                    </span>
-
-
-                    <a href="${pageContext.request.contextPath}/logout"
-                       class="logout-link"
-                       onclick="return confirm('Đăng xuất?')">
-
-                        Đăng xuất
-
-                    </a>
+                    <c:out value="${product.description}"/>
 
                 </c:when>
 
-
                 <c:otherwise>
 
-                    <a href="${pageContext.request.contextPath}/login"
-                       class="login-link">
-
-                        Đăng nhập
-
-                    </a>
+                    Chưa có mô tả cho sản phẩm này.
 
                 </c:otherwise>
 
             </c:choose>
 
-
         </div>
-
-    </div>
-
-</header>
-
-
-<!-- NAV -->
-
-<nav class="shop-nav">
-
-    <div class="nav-inner">
-
-        <a href="${pageContext.request.contextPath}/home"
-           class="nav-item">
-
-            Trang chủ
-
-        </a>
 
 
         <a href="${pageContext.request.contextPath}/product"
-           class="nav-item active">
+           class="detail-back">
 
-            Sản phẩm
+            ← Quay lại sản phẩm
 
         </a>
 
     </div>
 
-</nav>
 
-
-<!-- MAIN -->
-
-<main class="shop-main">
-
-
-    <!-- BREADCRUMB -->
-
-    <div class="breadcrumb">
-
-        <a href="${pageContext.request.contextPath}/home">
-            Trang chủ
-        </a>
-
-        &nbsp;/&nbsp;
-
-        <a href="${pageContext.request.contextPath}/product">
-            Sản phẩm
-        </a>
-
-        &nbsp;/&nbsp;
-
-        <c:out value="${product.productName}"/>
-
-    </div>
-
-
-    <!-- =================================================
-         PRODUCT DETAIL
-         ================================================= -->
-
-    <article class="product-detail-card">
-
-
-        <!-- IMAGE -->
-
-        <div class="detail-image">
-
-
-            <c:choose>
-
-
-                <c:when test="${empty product.images}">
-
-                    <div class="detail-no-image">
-
-                        <span class="icon">
-                            🖼️
-                        </span>
-
-                        Chưa có hình ảnh sản phẩm
-
-                    </div>
-
-                </c:when>
-
-
-                <c:when test="${product.images.startsWith('http://')
-                               || product.images.startsWith('https://')}">
-
-                    <img src="<c:out value='${product.images}'/>"
-                         alt="<c:out value='${product.productName}'/>">
-
-                </c:when>
-
-
-                <c:otherwise>
-
-                    <c:url value="/image"
-                           var="imgUrl">
-
-                        <c:param name="fname"
-                                 value="${product.images}"/>
-
-                    </c:url>
-
-
-                    <img src="${imgUrl}"
-                         alt="<c:out value='${product.productName}'/>">
-
-                </c:otherwise>
-
-
-            </c:choose>
-
-
-        </div>
-
-
-        <!-- INFO -->
-
-        <div class="detail-info">
-
-
-            <!-- CATEGORY -->
-
-            <div class="detail-category">
-
-                <c:out value="${product.category.categoryname}"/>
-
-            </div>
-
-
-            <!-- NAME -->
-
-            <h1 class="detail-title">
-
-                <c:out value="${product.productName}"/>
-
-            </h1>
-
-
-            <!-- PRICE -->
-
-            <div class="detail-price">
-
-                <c:out value="${product.price}"/>
-                VNĐ
-
-            </div>
-
-
-            <div class="detail-line"></div>
-
-
-            <!-- DESCRIPTION -->
-
-            <div class="detail-description-title">
-                Mô tả sản phẩm
-            </div>
-
-
-            <div class="detail-description">
-
-                <c:choose>
-
-                    <c:when test="${not empty product.description}">
-
-                        <c:out value="${product.description}"/>
-
-                    </c:when>
-
-                    <c:otherwise>
-
-                        Chưa có mô tả cho sản phẩm này.
-
-                    </c:otherwise>
-
-                </c:choose>
-
-            </div>
-
-
-            <!-- STATUS -->
-
-            <div class="detail-status">
-
-                ✓ Sản phẩm đang hoạt động
-
-            </div>
-
-
-            <!-- BACK -->
-
-            <a href="${pageContext.request.contextPath}/product"
-               class="back-button">
-
-                ← Quay lại danh sách sản phẩm
-
-            </a>
-
-
-        </div>
-
-
-    </article>
-
-
-</main>
-
-
-<!-- FOOTER -->
-
-<footer class="shop-footer">
-
-    <div class="footer-inner">
-
-        <div class="footer-brand">
-            ServletShop
-        </div>
-
-        <div>
-            ServletAssignment · Product Detail
-        </div>
-
-    </div>
-
-</footer>
-
+</div>
 
 </body>
 
