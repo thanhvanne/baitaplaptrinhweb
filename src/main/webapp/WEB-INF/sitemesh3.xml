@@ -2,36 +2,21 @@
 
 <sitemesh>
 
-
     <!-- =========================================
-         USER WEBSITE
+         BOOTSTRAP WEBSITE TEMPLATE
          ========================================= -->
 
     <mapping path="/home"
-             decorator="/decorators/web.jsp"/>
+             decorator="web.jsp"/>
 
     <mapping path="/product"
-             decorator="/decorators/web.jsp"/>
+             decorator="web.jsp"/>
 
     <mapping path="/product/*"
-             decorator="/decorators/web.jsp"/>
+             decorator="web.jsp"/>
 
     <mapping path="/profile"
-             decorator="/decorators/web.jsp"/>
-
-
-    <!-- =========================================
-         INTERNAL JSP
-         ========================================= -->
-
-    <mapping path="/views/*"
-             exclude="true"/>
-
-    <mapping path="/decorators/*"
-             exclude="true"/>
-
-    <mapping path="/commons/*"
-             exclude="true"/>
+             decorator="web.jsp"/>
 
 
     <!-- =========================================
@@ -43,7 +28,7 @@
 
 
     <!-- =========================================
-         AUTH
+         AUTHENTICATION
          ========================================= -->
 
     <mapping path="/login"
@@ -66,7 +51,7 @@
 
 
     <!-- =========================================
-         IMAGE / STATIC
+         RESOURCES
          ========================================= -->
 
     <mapping path="/image"
@@ -75,5 +60,13 @@
     <mapping path="/assets/*"
              exclude="true"/>
 
+    <mapping path="/views/*"
+             exclude="true"/>
+
+    <mapping path="/WEB-INF/*"
+             exclude="true"/>
+
+    <mapping path="/commons/*"
+             exclude="true"/>
 
 </sitemesh>

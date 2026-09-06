@@ -5,7 +5,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 @Entity
 @Table(name = "categories")
@@ -22,27 +23,35 @@ public class Category implements Serializable {
     @Column(name = "CategoryId")
     private int categoryid;
 
+    @NotBlank(message = "Tên danh mục không được để trống.")
+    @Size(
+            max = 50,
+            message = "Tên danh mục không được vượt quá 50 ký tự."
+    )
     @Column(
             name = "CategoryName",
-            columnDefinition = "nvarchar(50) not null"
+            nullable = false,
+            length = 50
     )
-    @NotEmpty(message = "Không được phép rỗng")
     private String categoryname;
 
-    @Column(
-            name = "Images",
-            columnDefinition = "nvarchar(500) null"
+    @Size(
+            max = 500,
+            message = "Đường dẫn hình ảnh không được vượt quá 500 ký tự."
     )
+    @Column(name = "Images", length = 500)
     private String images;
 
     @Column(name = "Status")
     private int status;
 
     @OneToMany(mappedBy = "category")
-    private List<Video> videos = new ArrayList<>();
+    private List<Video> videos =
+            new ArrayList<>();
 
     @OneToMany(mappedBy = "category")
-    private List<Product> products = new ArrayList<>();
+    private List<Product> products =
+            new ArrayList<>();
 
     public Category() {
     }

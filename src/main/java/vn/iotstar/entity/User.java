@@ -4,6 +4,10 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 @Entity
 @Table(name = "[User]")
@@ -19,21 +23,48 @@ public class User implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
+    @NotBlank(message = "Email không được để trống.")
+    @Email(message = "Email không đúng định dạng.")
+    @Size(max = 255)
     @Column(nullable = false, unique = true)
     private String email;
 
+    @NotBlank(message = "Username không được để trống.")
+    @Size(
+            min = 3,
+            max = 100,
+            message = "Username phải từ 3 đến 100 ký tự."
+    )
     @Column(nullable = false, unique = true)
     private String username;
 
+    @Size(
+            max = 255,
+            message = "Họ tên không được vượt quá 255 ký tự."
+    )
     private String fullname;
 
-    @Column(name = "password", nullable = false)
+    @NotBlank(message = "Mật khẩu không được để trống.")
+    @Size(
+            min = 6,
+            max = 255,
+            message = "Mật khẩu phải có ít nhất 6 ký tự."
+    )
+    @Column(
+            name = "password",
+            nullable = false
+    )
     private String password;
 
+    @Size(max = 500)
     private String avatar;
 
     private int roleid;
 
+    @Pattern(
+            regexp = "^$|^[0-9+\\- ]{9,20}$",
+            message = "Số điện thoại không hợp lệ."
+    )
     private String phone;
 
     private LocalDateTime createdDate;
@@ -49,6 +80,7 @@ public class User implements Serializable {
 
     @PrePersist
     public void prePersist() {
+
         if (createdDate == null) {
             createdDate = LocalDateTime.now();
         }
@@ -122,7 +154,9 @@ public class User implements Serializable {
         return createdDate;
     }
 
-    public void setCreatedDate(LocalDateTime createdDate) {
+    public void setCreatedDate(
+            LocalDateTime createdDate) {
+
         this.createdDate = createdDate;
     }
 
@@ -150,7 +184,9 @@ public class User implements Serializable {
         return otpExpiry;
     }
 
-    public void setOtpExpiry(LocalDateTime otpExpiry) {
+    public void setOtpExpiry(
+            LocalDateTime otpExpiry) {
+
         this.otpExpiry = otpExpiry;
     }
 }

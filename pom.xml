@@ -2,35 +2,32 @@
 
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="
-             http://maven.apache.org/POM/4.0.0
-             https://maven.apache.org/xsd/maven-4.0.0.xsd">
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+                             https://maven.apache.org/xsd/maven-4.0.0.xsd">
 
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>vn.iotstar</groupId>
     <artifactId>ServletAssignment</artifactId>
     <version>1.0.0</version>
-
     <packaging>war</packaging>
 
     <properties>
-
         <maven.compiler.release>17</maven.compiler.release>
-
-        <project.build.sourceEncoding>
-            UTF-8
-        </project.build.sourceEncoding>
-
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
     </properties>
-
 
     <dependencies>
 
-        <!-- =========================================
-             SERVLET - TOMCAT 10.1 = SERVLET 6.0
-             ========================================= -->
+        <!-- SQL Server -->
+        <dependency>
+            <groupId>com.microsoft.sqlserver</groupId>
+            <artifactId>mssql-jdbc</artifactId>
+            <version>13.4.0.jre11</version>
+        </dependency>
 
+        <!-- Servlet 6.0 - Tomcat 10.1 -->
         <dependency>
             <groupId>jakarta.servlet</groupId>
             <artifactId>jakarta.servlet-api</artifactId>
@@ -38,11 +35,7 @@
             <scope>provided</scope>
         </dependency>
 
-
-        <!-- =========================================
-             JSP
-             ========================================= -->
-
+        <!-- JSP 3.1 - Tomcat 10.1 -->
         <dependency>
             <groupId>jakarta.servlet.jsp</groupId>
             <artifactId>jakarta.servlet.jsp-api</artifactId>
@@ -50,78 +43,56 @@
             <scope>provided</scope>
         </dependency>
 
-
-        <!-- =========================================
-             JSTL
-             ========================================= -->
-
+        <!-- JSTL API -->
         <dependency>
             <groupId>jakarta.servlet.jsp.jstl</groupId>
             <artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
             <version>3.0.0</version>
         </dependency>
 
+        <!-- JSTL implementation -->
         <dependency>
             <groupId>org.glassfish.web</groupId>
             <artifactId>jakarta.servlet.jsp.jstl</artifactId>
             <version>3.0.1</version>
         </dependency>
 
-
-        <!-- =========================================
-             HIBERNATE / JPA
-             ========================================= -->
-
+        <!-- Hibernate / JPA -->
         <dependency>
             <groupId>org.hibernate.orm</groupId>
             <artifactId>hibernate-core</artifactId>
             <version>6.6.18.Final</version>
         </dependency>
 
-
-        <!-- =========================================
-             VALIDATION
-             ========================================= -->
-
+        <!-- Jakarta Validation -->
         <dependency>
             <groupId>jakarta.validation</groupId>
             <artifactId>jakarta.validation-api</artifactId>
             <version>3.0.2</version>
         </dependency>
 
+        <!-- Hibernate Validator -->
         <dependency>
             <groupId>org.hibernate.validator</groupId>
             <artifactId>hibernate-validator</artifactId>
             <version>8.0.2.Final</version>
         </dependency>
 
-
-        <!-- =========================================
-             SQL SERVER
-             ========================================= -->
-
+        <!-- Expression Language -->
         <dependency>
-            <groupId>com.microsoft.sqlserver</groupId>
-            <artifactId>mssql-jdbc</artifactId>
-            <version>13.4.0.jre11</version>
+            <groupId>org.glassfish.expressly</groupId>
+            <artifactId>expressly</artifactId>
+            <version>5.0.0</version>
         </dependency>
 
-
-        <!-- =========================================
-             JAKARTA MAIL
-             ========================================= -->
-
+        <!-- Jakarta Mail -->
         <dependency>
             <groupId>org.eclipse.angus</groupId>
             <artifactId>jakarta.mail</artifactId>
             <version>2.0.3</version>
         </dependency>
 
-
-        <!-- =========================================
-             SITEMESH 3
-             ========================================= -->
-
+        <!-- SiteMesh Jakarta-compatible release -->
         <dependency>
             <groupId>org.sitemesh</groupId>
             <artifactId>sitemesh</artifactId>
@@ -130,7 +101,6 @@
 
     </dependencies>
 
-
     <build>
 
         <finalName>ServletAssignment</finalName>
@@ -138,19 +108,24 @@
         <plugins>
 
             <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.14.0</version>
+                <version>3.13.0</version>
 
                 <configuration>
                     <release>17</release>
                     <encoding>UTF-8</encoding>
                 </configuration>
-
             </plugin>
 
             <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-war-plugin</artifactId>
                 <version>3.4.0</version>
+
+                <configuration>
+                    <failOnMissingWebXml>false</failOnMissingWebXml>
+                </configuration>
             </plugin>
 
         </plugins>

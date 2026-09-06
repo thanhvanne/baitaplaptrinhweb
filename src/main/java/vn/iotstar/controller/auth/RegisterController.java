@@ -2,6 +2,7 @@ package vn.iotstar.controller.auth;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.util.Map;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -12,9 +13,11 @@ import vn.iotstar.service.IUserService;
 import vn.iotstar.service.impl.UserServiceImpl;
 import vn.iotstar.util.EmailUtil;
 import vn.iotstar.util.OtpUtil;
+import vn.iotstar.util.ValidationUtil;
 
 @WebServlet("/register")
-public class RegisterController extends HttpServlet {
+public class RegisterController
+        extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
 
@@ -41,13 +44,13 @@ public class RegisterController extends HttpServlet {
         req.setCharacterEncoding("UTF-8");
 
         String username =
-                req.getParameter("username");
+                trim(req.getParameter("username"));
 
         String email =
-                req.getParameter("email");
+                trim(req.getParameter("email"));
 
         String fullname =
-                req.getParameter("fullname");
+                trim(req.getParameter("fullname"));
 
         String password =
                 req.getParameter("password");
@@ -55,30 +58,44 @@ public class RegisterController extends HttpServlet {
         String confirmPassword =
                 req.getParameter("confirmPassword");
 
-        if (!password.equals(confirmPassword)) {
+        User user = new User();
 
-            req.setAttribute(
-                    "alert",
+        user.setUserName(username);
+        user.setEmail(email);
+        user.setFullName(fullname);
+        user.setPassWord(password);
+        user.setRoleid(3);
+        user.setActive(false);
+
+        Map<String, String> errors =
+                ValidationUtil.validate(user);
+
+        if (confirmPassword == null
+                || !confirmPassword.equals(password)) {
+
+            errors.put(
+                    "confirmPassword",
                     "Mật khẩu xác nhận không khớp."
             );
+        }
+
+        if (!errors.isEmpty()) {
+
+            req.setAttribute("errors", errors);
+            req.setAttribute("formUser", user);
 
             doGet(req, resp);
             return;
         }
 
-        String otp = OtpUtil.generateOtp();
+        String otp =
+                OtpUtil.generateOtp();
 
-        User user = new User();
-
-        user.setUserName(username.trim());
-        user.setEmail(email.trim());
-        user.setFullName(fullname);
-        user.setPassWord(password);
-        user.setRoleid(3);
-        user.setActive(false);
         user.setOtp(otp);
+
         user.setOtpExpiry(
-                LocalDateTime.now().plusMinutes(5)
+                LocalDateTime.now()
+                        .plusMinutes(5)
         );
 
         if (!service.register(user)) {
@@ -86,6 +103,11 @@ public class RegisterController extends HttpServlet {
             req.setAttribute(
                     "alert",
                     "Username hoặc email đã tồn tại."
+            );
+
+            req.setAttribute(
+                    "formUser",
+                    user
             );
 
             doGet(req, resp);
@@ -102,22 +124,13 @@ public class RegisterController extends HttpServlet {
 
         } catch (Exception e) {
 
-            e.printStackTrace();
-
-            req.setAttribute(
-                    "alert",
-                    "Tạo tài khoản thành công nhưng gửi email OTP thất bại: "
-                            + e.getMessage()
+            throw new ServletException(
+                    "Tạo tài khoản thành công nhưng không gửi được OTP.",
+                    e
             );
-
-            doGet(req, resp);
-            return;
         }
 
-        HttpSession session =
-                req.getSession();
-
-        session.setAttribute(
+        req.getSession().setAttribute(
                 "verifyEmail",
                 email
         );
@@ -126,5 +139,12 @@ public class RegisterController extends HttpServlet {
                 req.getContextPath()
                         + "/verify-otp"
         );
+    }
+
+    private String trim(String value) {
+
+        return value == null
+                ? null
+                : value.trim();
     }
 }

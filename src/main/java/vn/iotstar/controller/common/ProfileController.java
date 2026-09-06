@@ -3,8 +3,8 @@ package vn.iotstar.controller.common;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.UUID;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.MultipartConfig;
@@ -22,11 +22,12 @@ import vn.iotstar.util.Constant;
 
 @WebServlet("/profile")
 @MultipartConfig(
-        fileSizeThreshold = 1024 * 1024 * 2,
+        fileSizeThreshold = 1024 * 1024,
         maxFileSize = 1024 * 1024 * 5,
         maxRequestSize = 1024 * 1024 * 10
 )
-public class ProfileController extends HttpServlet {
+public class ProfileController
+        extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
 
@@ -42,16 +43,8 @@ public class ProfileController extends HttpServlet {
         HttpSession session =
                 req.getSession(false);
 
-        if (session == null
-                || session.getAttribute(
-                        Constant.SESSION_ACCOUNT
-                ) == null) {
-
-            resp.sendRedirect(
-                    req.getContextPath()
-                    + "/login"
-            );
-
+        if (session == null) {
+            redirectLogin(req, resp);
             return;
         }
 
@@ -60,10 +53,11 @@ public class ProfileController extends HttpServlet {
                         Constant.SESSION_ACCOUNT
                 );
 
-        /*
-         * Load lại từ DB để profile luôn
-         * sử dụng dữ liệu mới nhất.
-         */
+        if (account == null) {
+            redirectLogin(req, resp);
+            return;
+        }
+
         User user =
                 userService.findByUsername(
                         account.getUserName()
@@ -73,11 +67,7 @@ public class ProfileController extends HttpServlet {
 
             session.invalidate();
 
-            resp.sendRedirect(
-                    req.getContextPath()
-                    + "/login"
-            );
-
+            redirectLogin(req, resp);
             return;
         }
 
@@ -107,16 +97,8 @@ public class ProfileController extends HttpServlet {
         HttpSession session =
                 req.getSession(false);
 
-        if (session == null
-                || session.getAttribute(
-                        Constant.SESSION_ACCOUNT
-                ) == null) {
-
-            resp.sendRedirect(
-                    req.getContextPath()
-                    + "/login"
-            );
-
+        if (session == null) {
+            redirectLogin(req, resp);
             return;
         }
 
@@ -125,6 +107,11 @@ public class ProfileController extends HttpServlet {
                         Constant.SESSION_ACCOUNT
                 );
 
+        if (account == null) {
+            redirectLogin(req, resp);
+            return;
+        }
+
         User user =
                 userService.findByUsername(
                         account.getUserName()
@@ -132,31 +119,96 @@ public class ProfileController extends HttpServlet {
 
         if (user == null) {
 
-            resp.sendRedirect(
-                    req.getContextPath()
-                    + "/login"
+            session.invalidate();
+
+            redirectLogin(req, resp);
+            return;
+        }
+
+        String action =
+                req.getParameter("action");
+
+        if ("changePassword".equals(action)) {
+
+            changePassword(
+                    req,
+                    resp,
+                    session,
+                    user
             );
 
             return;
         }
 
+        if ("deleteAvatar".equals(action)) {
+
+            deleteAvatar(
+                    req,
+                    resp,
+                    session,
+                    user
+            );
+
+            return;
+        }
+
+        updateProfile(
+                req,
+                resp,
+                session,
+                user
+        );
+    }
+
+    private void updateProfile(
+            HttpServletRequest req,
+            HttpServletResponse resp,
+            HttpSession session,
+            User user)
+            throws ServletException, IOException {
+
         String fullname =
-                req.getParameter("fullname");
+                trim(req.getParameter("fullname"));
 
         String phone =
-                req.getParameter("phone");
+                trim(req.getParameter("phone"));
 
-        user.setFullName(
-                fullname == null
-                        ? null
-                        : fullname.trim()
-        );
+        if (fullname != null
+                && fullname.length() > 255) {
 
-        user.setPhone(
-                phone == null
-                        ? null
-                        : phone.trim()
-        );
+            showError(
+                    req,
+                    resp,
+                    user,
+                    "Họ và tên không được vượt quá 255 ký tự."
+            );
+
+            return;
+        }
+
+        if (phone != null
+                && !phone.isBlank()
+                && !phone.matches(
+                        "^[0-9+\\- ]{9,20}$"
+                )) {
+
+            showError(
+                    req,
+                    resp,
+                    user,
+                    "Số điện thoại không hợp lệ."
+            );
+
+            return;
+        }
+
+        user.setFullName(fullname);
+        user.setPhone(phone);
+
+        String oldAvatar =
+                user.getAvatar();
+
+        String newAvatar = null;
 
         Part imagePart =
                 req.getPart("images");
@@ -164,9 +216,6 @@ public class ProfileController extends HttpServlet {
         if (imagePart != null
                 && imagePart.getSize() > 0) {
 
-            /*
-             * Chỉ nhận file image.
-             */
             String contentType =
                     imagePart.getContentType();
 
@@ -175,44 +224,51 @@ public class ProfileController extends HttpServlet {
                             "image/"
                     )) {
 
-                req.setAttribute(
-                        "alert",
+                showError(
+                        req,
+                        resp,
+                        user,
                         "File được chọn không phải hình ảnh."
                 );
-
-                req.setAttribute(
-                        "user",
-                        user
-                );
-
-                req.getRequestDispatcher(
-                        "/views/profile.jsp"
-                ).forward(req, resp);
 
                 return;
             }
 
-            String oldAvatar =
-                    user.getAvatar();
-
-            String image =
+            newAvatar =
                     saveImage(imagePart);
 
-            user.setAvatar(image);
-
-            /*
-             * Chỉ xóa ảnh cũ sau khi
-             * ảnh mới được lưu thành công.
-             */
-            deleteOldImage(oldAvatar);
+            user.setAvatar(newAvatar);
         }
 
-        userService.update(user);
+        try {
 
-        /*
-         * Cập nhật session ngay để header
-         * SiteMesh hiện fullname/avatar mới.
-         */
+            userService.update(user);
+
+        } catch (RuntimeException e) {
+
+            if (newAvatar != null) {
+
+                try {
+                    deleteImage(newAvatar);
+                } catch (IOException ignored) {
+                }
+            }
+
+            throw new ServletException(
+                    "Không thể cập nhật hồ sơ.",
+                    e
+            );
+        }
+
+        if (newAvatar != null) {
+
+            try {
+                deleteImage(oldAvatar);
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+
         session.setAttribute(
                 Constant.SESSION_ACCOUNT,
                 user
@@ -220,49 +276,257 @@ public class ProfileController extends HttpServlet {
 
         resp.sendRedirect(
                 req.getContextPath()
-                + "/profile?success=1"
+                        + "/profile?success=1"
         );
     }
 
-    private String saveImage(Part part)
-            throws IOException {
+    private void deleteAvatar(
+            HttpServletRequest req,
+            HttpServletResponse resp,
+            HttpSession session,
+            User user)
+            throws ServletException, IOException {
 
-        String original =
-                Paths.get(
-                        part.getSubmittedFileName()
-                ).getFileName().toString();
+        String oldAvatar =
+                user.getAvatar();
 
-        String extension = "";
+        if (oldAvatar == null
+                || oldAvatar.isBlank()) {
 
-        int dot =
-                original.lastIndexOf('.');
+            resp.sendRedirect(
+                    req.getContextPath()
+                            + "/profile"
+            );
 
-        if (dot >= 0) {
-            extension =
-                    original.substring(dot);
+            return;
         }
 
-        String fileName =
-                System.currentTimeMillis()
-                + extension;
+        user.setAvatar(null);
 
-        File directory =
+        try {
+
+            userService.update(user);
+
+        } catch (RuntimeException e) {
+
+            user.setAvatar(oldAvatar);
+
+            throw new ServletException(
+                    "Không thể xóa ảnh đại diện.",
+                    e
+            );
+        }
+
+        try {
+
+            deleteImage(oldAvatar);
+
+        } catch (IOException e) {
+
+            e.printStackTrace();
+        }
+
+        session.setAttribute(
+                Constant.SESSION_ACCOUNT,
+                user
+        );
+
+        resp.sendRedirect(
+                req.getContextPath()
+                        + "/profile?avatarDeleted=1"
+        );
+    }
+
+    private void changePassword(
+            HttpServletRequest req,
+            HttpServletResponse resp,
+            HttpSession session,
+            User user)
+            throws ServletException, IOException {
+
+        String currentPassword =
+                req.getParameter(
+                        "currentPassword"
+                );
+
+        String newPassword =
+                req.getParameter(
+                        "newPassword"
+                );
+
+        String confirmPassword =
+                req.getParameter(
+                        "confirmNewPassword"
+                );
+
+        if (currentPassword == null
+                || currentPassword.isBlank()) {
+
+            showPasswordError(
+                    req,
+                    resp,
+                    user,
+                    "Vui lòng nhập mật khẩu hiện tại."
+            );
+
+            return;
+        }
+
+        if (!currentPassword.equals(
+                user.getPassWord()
+        )) {
+
+            showPasswordError(
+                    req,
+                    resp,
+                    user,
+                    "Mật khẩu hiện tại không đúng."
+            );
+
+            return;
+        }
+
+        if (newPassword == null
+                || newPassword.isBlank()) {
+
+            showPasswordError(
+                    req,
+                    resp,
+                    user,
+                    "Vui lòng nhập mật khẩu mới."
+            );
+
+            return;
+        }
+
+        if (newPassword.length() < 6) {
+
+            showPasswordError(
+                    req,
+                    resp,
+                    user,
+                    "Mật khẩu mới phải có ít nhất 6 ký tự."
+            );
+
+            return;
+        }
+
+        if (newPassword.length() > 255) {
+
+            showPasswordError(
+                    req,
+                    resp,
+                    user,
+                    "Mật khẩu mới không được vượt quá 255 ký tự."
+            );
+
+            return;
+        }
+
+        if (confirmPassword == null
+                || !newPassword.equals(
+                        confirmPassword
+                )) {
+
+            showPasswordError(
+                    req,
+                    resp,
+                    user,
+                    "Xác nhận mật khẩu mới không khớp."
+            );
+
+            return;
+        }
+
+        if (newPassword.equals(
+                currentPassword
+        )) {
+
+            showPasswordError(
+                    req,
+                    resp,
+                    user,
+                    "Mật khẩu mới phải khác mật khẩu hiện tại."
+            );
+
+            return;
+        }
+
+        user.setPassWord(
+                newPassword
+        );
+
+        try {
+
+            userService.update(user);
+
+        } catch (RuntimeException e) {
+
+            throw new ServletException(
+                    "Không thể đổi mật khẩu.",
+                    e
+            );
+        }
+
+        session.setAttribute(
+                Constant.SESSION_ACCOUNT,
+                user
+        );
+
+        resp.sendRedirect(
+                req.getContextPath()
+                        + "/profile?passwordChanged=1"
+        );
+    }
+
+    private String saveImage(
+            Part part)
+            throws IOException {
+
+        String submittedName =
+                part.getSubmittedFileName();
+
+        if (submittedName == null
+                || submittedName.isBlank()) {
+
+            throw new IOException(
+                    "Tên file không hợp lệ."
+            );
+        }
+
+        String originalName =
+                Paths.get(submittedName)
+                        .getFileName()
+                        .toString();
+
+        String extension =
+                getExtension(originalName);
+
+        String fileName =
+                UUID.randomUUID()
+                        .toString()
+                        .replace("-", "")
+                        + extension;
+
+        File uploadDirectory =
                 new File(
                         Constant.UPLOAD_DIR,
                         "user"
                 );
 
-        if (!directory.exists()
-                && !directory.mkdirs()) {
+        if (!uploadDirectory.exists()
+                && !uploadDirectory.mkdirs()) {
 
             throw new IOException(
-                    "Không tạo được thư mục upload."
+                    "Không thể tạo thư mục upload: "
+                            + uploadDirectory
+                                    .getAbsolutePath()
             );
         }
 
         File output =
                 new File(
-                        directory,
+                        uploadDirectory,
                         fileName
                 );
 
@@ -273,24 +537,121 @@ public class ProfileController extends HttpServlet {
         return "user/" + fileName;
     }
 
-    private void deleteOldImage(
-            String oldAvatar)
+    private String getExtension(
+            String fileName) {
+
+        int dot =
+                fileName.lastIndexOf('.');
+
+        if (dot < 0) {
+            return "";
+        }
+
+        return fileName
+                .substring(dot)
+                .toLowerCase();
+    }
+
+    private void deleteImage(
+            String image)
             throws IOException {
 
-        if (oldAvatar == null
-                || oldAvatar.isBlank()
-                || oldAvatar.startsWith("http://")
-                || oldAvatar.startsWith("https://")) {
+        if (image == null
+                || image.isBlank()) {
 
             return;
         }
 
-        Path oldFile =
-                Paths.get(
-                        Constant.UPLOAD_DIR,
-                        oldAvatar
-                );
+        if (image.startsWith("http://")
+                || image.startsWith("https://")) {
 
-        Files.deleteIfExists(oldFile);
+            return;
+        }
+
+        File root =
+                new File(
+                        Constant.UPLOAD_DIR
+                ).getCanonicalFile();
+
+        File imageFile =
+                new File(
+                        root,
+                        image
+                ).getCanonicalFile();
+
+        if (!imageFile.toPath()
+                .startsWith(root.toPath())) {
+
+            return;
+        }
+
+        Files.deleteIfExists(
+                imageFile.toPath()
+        );
+    }
+
+    private void showError(
+            HttpServletRequest req,
+            HttpServletResponse resp,
+            User user,
+            String message)
+            throws ServletException, IOException {
+
+        req.setAttribute(
+                "alert",
+                message
+        );
+
+        req.setAttribute(
+                "user",
+                user
+        );
+
+        req.getRequestDispatcher(
+                "/views/profile.jsp"
+        ).forward(req, resp);
+    }
+
+    private void showPasswordError(
+            HttpServletRequest req,
+            HttpServletResponse resp,
+            User user,
+            String message)
+            throws ServletException, IOException {
+
+        req.setAttribute(
+                "passwordAlert",
+                message
+        );
+
+        req.setAttribute(
+                "user",
+                user
+        );
+
+        req.getRequestDispatcher(
+                "/views/profile.jsp"
+        ).forward(req, resp);
+    }
+
+    private String trim(
+            String value) {
+
+        if (value == null) {
+            return null;
+        }
+
+        return value.trim();
+    }
+
+    private void redirectLogin(
+            HttpServletRequest req,
+            HttpServletResponse resp)
+            throws IOException {
+
+        resp.sendRedirect(
+                req.getContextPath()
+                        + "/login"
+        );
     }
 }
